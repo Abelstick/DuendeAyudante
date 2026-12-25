@@ -22,7 +22,7 @@ export function GamesTeaserCard() {
           <p className="text-base text-white/90">Elige tus juegos favoritos para la noche.</p>
         </div>
       </div>
-      <ButtonLink to={`/e/${event.id}/juegos`} variant="gold" style={{ ['--btn-edge' as string]: '#000' }} icon={<Vote className="size-5" aria-hidden />}>
+      <ButtonLink to={`/e/${event.id}/juegos?vista=ideas`} variant="gold" style={{ ['--btn-edge' as string]: '#000' }} icon={<Vote className="size-5" aria-hidden />}>
         Ir a votar
       </ButtonLink>
     </section>

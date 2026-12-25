@@ -60,7 +60,7 @@ export function InstallPrompt() {
   return (
     <>
       {visible && (
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="install-prompt pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <section
             role="dialog"
             aria-labelledby="install-title"

@@ -2,6 +2,8 @@ import { CalendarClock, ChevronRight, Dices, Gift, HandPlatter, type LucideIcon 
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { useEventScope } from '@/app/layout/EventLayout';
+import { LIVE_GAMES } from '@/modules/games/domain/liveGames';
+import { PARTY_GAMES } from '@/modules/games/domain/Party';
 import { useGamePoll, useGames } from '@/modules/games/presentation/hooks';
 import { ResponsibilityService } from '@/modules/responsibilities/application/ResponsibilityService';
 import { useResponsibilities } from '@/modules/responsibilities/presentation/hooks';
@@ -51,9 +53,9 @@ export function QuickAccessGrid() {
       style: 'bg-berry-500 text-white',
     },
     {
-      to: `${base}/juegos`,
+      to: pollOpen ? `${base}/juegos?vista=ideas` : `${base}/juegos`,
       title: 'Juegos',
-      detail: pollOpen ? 'Elige tus favoritos' : gameCount === 0 ? 'Propón el primero' : `${plural(gameCount, 'idea', 'ideas')} para jugar`,
+      detail: pollOpen ? 'Elige tus favoritos' : `${PARTY_GAMES.length + LIVE_GAMES.length} listos para jugar${gameCount > 0 ? ` · ${plural(gameCount, 'idea', 'ideas')}` : ''}`,
       icon: Dices,
       style: 'bg-sky-600 text-white',
       badge: pollOpen ? '¡A votar!' : undefined,
@@ -80,7 +82,7 @@ export function QuickAccessGrid() {
       <ul className="grid grid-cols-2 gap-3">
         {tiles.map(({ to, title, detail, icon: Icon, style, badge }, i) => (
           <motion.li
-            key={to}
+            key={title}
             initial={{ opacity: 0, y: 24, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 320, damping: 20, delay: 0.06 * i }}

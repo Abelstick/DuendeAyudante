@@ -35,7 +35,7 @@ export function onSoundChange(listener: (enabled: boolean) => void): () => void 
 
 let ctx: AudioContext | null = null;
 
-function audio(): AudioContext | null {
+export function audio(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
@@ -49,12 +49,12 @@ function audio(): AudioContext | null {
 }
 
 /** Una campanita: tono principal + armónicos que se apagan rápido. */
-function bell(ac: AudioContext, freq: number, at: number, duration = 0.9, volume = 0.16) {
+export function bell(ac: AudioContext, freq: number, at: number, duration = 0.9, volume = 0.16, destination: AudioNode = ac.destination) {
   const out = ac.createGain();
   out.gain.setValueAtTime(0.0001, at);
   out.gain.exponentialRampToValueAtTime(volume, at + 0.012);
   out.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-  out.connect(ac.destination);
+  out.connect(destination);
   for (const [ratio, gain] of [
     [1, 1],
     [2.76, 0.35],

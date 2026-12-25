@@ -14,6 +14,9 @@ participa sin aprender a usar una aplicación complicada.
 | **Primera entrega**: evento, familias, familiares con usuario y contraseña, acceso por WhatsApp, regalos con enlaces | ✅ Código y pruebas listos · ⏳ falta conectar a tu proyecto de Supabase |
 | Responsabilidades y aportes (sección Celebración) | ✅ |
 | Juegos, votación, unir juegos parecidos y ruleta | ✅ |
+| Juegos para jugar en la app (mímica, trivia, impostor, bingo y retos), equipos al azar y marcador en el teléfono | ✅ |
+| Juegos en vivo con cosas de la casa: la app explica, cronometra, da órdenes o música, y arma la lista de materiales | ✅ |
+| Explicación animada y narrada de cada juego (SVG, sin videos que descargar) | ✅ |
 | Amigo secreto (opcional: cada persona anota el suyo, en privado) | ✅ |
 | Checklist de preparación (automático + tareas del organizador) | ✅ |
 | Cronograma (con «AHORA») y anuncios (compartibles por WhatsApp) | ✅ |

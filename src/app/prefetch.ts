@@ -14,6 +14,7 @@ export const RARE_PAGES = {
   organize: () => import('@/modules/admin/presentation/OrganizePage'),
   announcements: () => import('@/modules/announcements/presentation/AnnouncementsPage'),
   messages: () => import('@/modules/messages/presentation/MessagesPage'),
+  playGame: () => import('@/modules/games/presentation/play/PlayGamePage'),
 };
 
 /**
@@ -27,7 +28,7 @@ export function prefetchEventSections(isManager: boolean): () => void {
   if (connection?.saveData) return () => undefined;
 
   const run = () => {
-    const loads = [RARE_PAGES.messages, RARE_PAGES.announcements, RARE_PAGES.recap, ...(isManager ? [RARE_PAGES.organize] : [])];
+    const loads = [RARE_PAGES.playGame, RARE_PAGES.messages, RARE_PAGES.announcements, RARE_PAGES.recap, ...(isManager ? [RARE_PAGES.organize] : [])];
     for (const load of loads) void load().catch(() => undefined);
   };
   if ('requestIdleCallback' in window) {

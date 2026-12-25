@@ -396,6 +396,11 @@ summary,
   animation-delay: 240ms;
 }
 
+/* Con un juego en marcha, el aviso de instalar no tapa el cronómetro ni las preguntas */
+body:has([data-playing]) .install-prompt {
+  display: none;
+}
+
 /* Confeti: momentos especiales (completar todo, ganar, guardar un regalo) */
 .confetti-piece {
   position: absolute;

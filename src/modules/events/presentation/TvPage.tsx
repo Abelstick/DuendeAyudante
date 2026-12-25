@@ -9,6 +9,7 @@ import { useGames, useGameVotes } from '@/modules/games/presentation/hooks';
 import { currentScheduleItemId, nextScheduleItem } from '@/modules/schedule/domain/Schedule';
 import { useSchedule } from '@/modules/schedule/presentation/hooks';
 import { countdownTo, formatTime } from '@/shared/lib/datetime';
+import { useWakeLock } from '@/shared/lib/useWakeLock';
 import { ButtonLink } from '@/shared/ui/Button';
 import { Notice } from '@/shared/ui/Card';
 import { errorMessage } from '@/shared/ui/errorMessages';
@@ -17,34 +18,6 @@ import { celebrationPhase } from '../domain/Celebration';
 import { useEvent } from './hooks';
 
 const pad = (n: number) => String(n).padStart(2, '0');
-
-/** Mantiene la pantalla encendida mientras la página está abierta (si el navegador lo permite). */
-function useWakeLock() {
-  useEffect(() => {
-    let lock: { release: () => Promise<void> } | null = null;
-    let cancelled = false;
-    const request = async () => {
-      try {
-        const nav = navigator as Navigator & { wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> } };
-        const l = await nav.wakeLock?.request('screen');
-        if (cancelled) await l?.release();
-        else lock = l ?? null;
-      } catch {
-        // sin permiso o no disponible: la pantalla se apagará según la configuración del equipo
-      }
-    };
-    void request();
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void request();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', onVisible);
-      void lock?.release().catch(() => undefined);
-    };
-  }, []);
-}
 
 /**
  * Pantalla para la tele: letras grandes, cuenta regresiva (a la celebración y

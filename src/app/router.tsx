@@ -39,6 +39,7 @@ const TvPage = page(RARE_PAGES.tv, (m) => m.TvPage);
 const OrganizePage = page(RARE_PAGES.organize, (m) => m.OrganizePage);
 const AnnouncementsPage = page(RARE_PAGES.announcements, (m) => m.AnnouncementsPage);
 const MessagesPage = page(RARE_PAGES.messages, (m) => m.MessagesPage);
+const PlayGamePage = page(RARE_PAGES.playGame, (m) => m.PlayGamePage);
 
 /**
  * Raíz: al entrar a otra sección se empieza desde arriba; con «Atrás» se vuelve a
@@ -96,6 +97,15 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth>
             <TvPage />
+          </RequireAuth>
+        ),
+      },
+      // Un juego en marcha: a pantalla completa; el botón atrás del teléfono vuelve a Juegos
+      {
+        path: '/e/:eventId/jugar/:gameId',
+        element: (
+          <RequireAuth>
+            <PlayGamePage />
           </RequireAuth>
         ),
       },
