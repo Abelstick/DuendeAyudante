@@ -16,7 +16,7 @@ participa sin aprender a usar una aplicación complicada.
 | Juegos, votación, unir juegos parecidos y ruleta | ✅ |
 | Juegos para jugar en la app (mímica, trivia, impostor, bingo y retos), equipos al azar y marcador en el teléfono | ✅ |
 | Juegos en vivo con cosas de la casa: la app explica, cronometra, da órdenes o música, y arma la lista de materiales | ✅ |
-| Explicación animada y narrada de cada juego (SVG, sin videos que descargar) | ✅ |
+| Explicación animada y narrada de cada juego (SVG + voz grabada con Supertonic 3 en `demo/voice`; si cambia un texto, hay que regrabarlo) | ✅ |
 | Amigo secreto (opcional: cada persona anota el suyo, en privado) | ✅ |
 | Checklist de preparación (automático + tareas del organizador) | ✅ |
 | Cronograma (con «AHORA») y anuncios (compartibles por WhatsApp) | ✅ |

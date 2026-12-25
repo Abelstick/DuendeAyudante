@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useEventScope } from '@/app/layout/EventLayout';
 import { playSound } from '@/shared/lib/sound';
+import { unlockSpeech } from '@/shared/lib/speak';
 import { useLocalState } from '@/shared/lib/useSessionState';
 import { whatsappShareUrl } from '@/shared/lib/whatsapp';
 import { buttonClasses } from '@/shared/ui/Button';
@@ -98,7 +99,7 @@ export function LiveTab() {
                 </span>
               </Link>
               <div className="flex flex-wrap gap-0.5 border-t-2 border-line bg-line">
-                <button type="button" onClick={() => setDemo(g)} aria-label={`Ver cómo se juega ${g.name}`} className="font-display flex min-h-12 grow bg-surface items-center justify-center gap-1.5 px-3 text-lg font-bold text-heading hover:bg-brand-soft">
+                <button type="button" onClick={() => { unlockSpeech(); setDemo(g); }} aria-label={`Ver cómo se juega ${g.name}`} className="font-display flex min-h-12 grow bg-surface items-center justify-center gap-1.5 px-3 text-lg font-bold text-heading hover:bg-brand-soft">
                   <CirclePlay className="size-6" aria-hidden /> Ver
                 </button>
                 <Link to={`/e/${event.id}/jugar/${g.id}`} className="font-display flex min-h-12 grow-[2] px-3 items-center justify-center bg-brand text-lg font-bold text-white hover:bg-brand-strong" aria-label={`Jugar ${g.name}`}>

@@ -1,8 +1,8 @@
 import { Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { isSoundEnabled, setSoundEnabled } from '@/shared/lib/sound';
-import { speak, stopSpeaking } from '@/shared/lib/speak';
 import { type DemoId, DEMOS, sceneMs } from './demos';
+import { forgetNarration, narrate, type Narration, preloadNarration } from './narration';
 import { Room } from './stage';
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -13,16 +13,18 @@ const VOICE_WAIT_MS = 6000;
 
 /**
  * «Videíto» que explica un juego: escenas animadas con su texto y, si se pide, narración.
+ * `narrated` empieza con la voz prendida (salvo que la persona haya apagado los sonidos): usarlo solo
+ * cuando se abrió con un toque para ver la explicación.
  * Con «reducir movimiento» activado empieza en pausa y se pasa escena por escena.
  */
-export function DemoPlayer({ id }: { id: DemoId }) {
+export function DemoPlayer({ id, narrated = false }: { id: DemoId; narrated?: boolean }) {
   const scenes = DEMOS[id]!;
   const [still] = useState(reducedMotion);
   const [scene, setScene] = useState(0);
   const [t, setT] = useState(still ? STILL : 0);
   const [playing, setPlaying] = useState(!still);
-  const [voice, setVoice] = useState(false);
-  const spoken = useRef(false);
+  const [voice, setVoice] = useState(() => narrated && isSoundEnabled());
+  const narration = useRef<Narration>(null);
 
   const current = scenes[scene]!;
   const ended = !playing && !still && scene === scenes.length - 1 && t >= 1;
@@ -40,7 +42,7 @@ export function DemoPlayer({ id }: { id: DemoId }) {
       const step = now - last;
       last = now;
       setT(progress);
-      const narrating = progress >= 1 && spoken.current && window.speechSynthesis?.speaking && waited < VOICE_WAIT_MS;
+      const narrating = progress >= 1 && narration.current?.busy() && waited < VOICE_WAIT_MS;
       if (narrating) waited += step;
       if (progress < 1 || narrating) frame = requestAnimationFrame(tick);
       else if (scene < scenes.length - 1) {
@@ -55,17 +57,17 @@ export function DemoPlayer({ id }: { id: DemoId }) {
 
   useEffect(() => {
     if (!voice || !playing) return;
-    spoken.current = true;
-    speak(current.text);
-  }, [voice, playing, current]);
+    const now = narrate(id, scene, current.text, (t * sceneMs(current)) / 1000);
+    narration.current = now;
+    if (scene < scenes.length - 1) preloadNarration(id, scene + 1);
+    return () => {
+      now.stop();
+      narration.current = null;
+    };
+    // Igual que arriba: `t` solo dice desde dónde retomar la voz
+  }, [voice, playing, id, scene, scenes, current]);
 
-  // Solo calla su propia voz (el juego puede estar dando órdenes)
-  useEffect(
-    () => () => {
-      if (spoken.current) stopSpeaking();
-    },
-    [],
-  );
+  useEffect(() => forgetNarration, []);
 
   const goTo = (n: number) => {
     setScene(Math.max(0, Math.min(scenes.length - 1, n)));
@@ -74,7 +76,6 @@ export function DemoPlayer({ id }: { id: DemoId }) {
   const toggle = () => {
     if (playing) {
       setPlaying(false);
-      if (voice) stopSpeaking();
       return;
     }
     if (ended) goTo(0);
@@ -82,10 +83,7 @@ export function DemoPlayer({ id }: { id: DemoId }) {
     setPlaying(true);
   };
   const toggleVoice = () => {
-    if (voice) {
-      stopSpeaking();
-      spoken.current = false;
-    } else {
+    if (!voice) {
       if (!isSoundEnabled()) setSoundEnabled(true);
       // Para oírla completa, la escena empieza de nuevo
       setT(0);

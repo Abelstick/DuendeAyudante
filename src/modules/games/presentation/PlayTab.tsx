@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useEventScope } from '@/app/layout/EventLayout';
 import { playSound } from '@/shared/lib/sound';
+import { unlockSpeech } from '@/shared/lib/speak';
 import { Button, ButtonLink } from '@/shared/ui/Button';
 import { PARTY_GAMES, type PartyGameId } from '../domain/Party';
 import { useGamePoll } from './hooks';
@@ -72,7 +73,7 @@ export function PlayTab() {
                 </span>
               </span>
             </Link>
-            <button type="button" onClick={() => setDemo(g)} aria-label={`Ver cómo se juega ${g.name}`} className="font-display flex min-h-12 w-full items-center justify-center gap-2 border-t-2 border-line text-lg font-bold text-heading hover:bg-brand-soft">
+            <button type="button" onClick={() => { unlockSpeech(); setDemo(g); }} aria-label={`Ver cómo se juega ${g.name}`} className="font-display flex min-h-12 w-full items-center justify-center gap-2 border-t-2 border-line text-lg font-bold text-heading hover:bg-brand-soft">
               <CirclePlay className="size-6" aria-hidden /> Ver cómo se juega
             </button>
           </li>

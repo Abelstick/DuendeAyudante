@@ -17,7 +17,7 @@ export function DemoModal({ id, name, to, onClose }: { id: DemoId; name: string;
         </ButtonLink>
       }
     >
-      <DemoPlayer id={id} />
+      <DemoPlayer id={id} narrated />
     </Modal>
   );
 }

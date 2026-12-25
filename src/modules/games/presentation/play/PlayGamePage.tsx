@@ -2,6 +2,7 @@ import { ArrowLeft, CircleQuestionMark } from 'lucide-react';
 import { type ComponentType, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { FullPageSpinner } from '@/app/layout/FullPageSpinner';
+import { unlockSpeech } from '@/shared/lib/speak';
 import { useWakeLock } from '@/shared/lib/useWakeLock';
 import { Notice } from '@/shared/ui/Card';
 import { errorMessage } from '@/shared/ui/errorMessages';
@@ -55,7 +56,7 @@ export function PlayGamePage() {
         </Link>
         <div className="flex items-center">
           <SoundToggle className={headerButton} />
-          <button type="button" onClick={() => setHelp(true)} className={headerButton} aria-label="Cómo se juega">
+          <button type="button" onClick={() => { unlockSpeech(); setHelp(true); }} className={headerButton} aria-label="Cómo se juega">
             <CircleQuestionMark className="size-6" aria-hidden />
           </button>
         </div>
@@ -73,7 +74,7 @@ export function PlayGamePage() {
 
       {help && (
         <Modal open title="Cómo se juega" onClose={() => setHelp(false)}>
-          <DemoPlayer id={game.id} />
+          <DemoPlayer id={game.id} narrated />
           <ol className="mt-4 list-decimal space-y-3 pl-6 text-lg">
             {game.how.map((step) => (
               <li key={step}>{step}</li>
