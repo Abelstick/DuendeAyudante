@@ -83,6 +83,99 @@ function BackRow({ t, active }: { t: number; active: number }) {
   });
 }
 
+/** Bolita liviana, de las amarillas que vienen con los vasos. */
+const Ball = ({ x, y }: { x: number; y: number }) => <circle cx={x} cy={y} r="6" fill="#ffd84a" stroke={INK} strokeWidth="2" />;
+
+/** Aire que sale de un globo; `dir` -1 sopla hacia la izquierda. */
+function Wind({ x, y, phase, dir = 1, short }: { x: number; y: number; phase: number; dir?: 1 | -1; short?: boolean }) {
+  return range(3).map((i) => (
+    <path key={i} transform={`translate(${x + dir * (phase * 12 + i * 3)} ${y + i * 7}) scale(${dir * (short ? 0.5 : 0.8)} 0.8)`} d="M0 0 q8 -5 16 0 t16 0" stroke={BLUE} strokeWidth="2.5" strokeLinecap="round" fill="none" opacity={1 - phase * 0.7} />
+  ));
+}
+
+/** Dos rivales empujan el mismo vaso con el aire de sus globos. */
+function AirDuel({ t, cupX, cupY = 128, tilt = 0, won }: { t: number; cupX: number; cupY?: number; tilt?: number; won?: boolean }) {
+  const mine = (t * 3) % 1;
+  const theirs = (t * 3 + 0.5) % 1;
+  return (
+    <>
+      <Table x={85} width={150} />
+      <Cup x={cupX} y={cupY} tilt={tilt} color={GOLD} />
+      <Person x={45} y={FLOOR + (won ? hop((t * 6) % 1, 12) : 0)} look={1} left={won ? [-20, -26] : [6, 0]} right={won ? [20, -26] : [22, 0]} mouth={won ? 'open' : 'smile'} />
+      <Person x={275} color={GREEN} skin={SKIN} look={-1} right={[-6, 0]} left={[-22, 0]} mouth={won ? 'flat' : 'smile'} />
+      {!won && (
+        <>
+          <Balloon x={74} y={108} size={mix(1, 0.4, mine)} color={RED} />
+          <Balloon x={246} y={108} size={mix(1, 0.4, theirs)} color={GREEN} />
+          <Wind x={92} y={106} phase={mine} />
+          <Wind x={228} y={106} phase={theirs} dir={-1} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** Vaso que gira sobre su centro: 0 = boca arriba, 180 = boca abajo. */
+const FlipCup = ({ x, y, turn, color }: { x: number; y: number; turn: number; color: string }) => (
+  <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+    <Cup x={0} y={10} up color={color} />
+  </g>
+);
+
+/** Fila de tres con globos entre uno y otro; `x` es quien va adelante. */
+function Train({ x, t, balloons }: { x: number; t: number; balloons: number }) {
+  return (
+    <>
+      {range(3).map((i) => <Person key={i} x={x - i * 52} color={[RED, GREEN, BLUE][i]} skin={i === 1 ? SKIN : undefined} look={1} left={[-11, 16]} right={[11, 16]} walk={steps(t, 6)} />)}
+      {range(Math.min(2, balloons)).map((i) => <Balloon key={i} x={x - 26 - i * 52} y={132 + Math.abs(wave(t, 6)) * 2} color={GOLD} size={0.95} />)}
+    </>
+  );
+}
+
+/** Seis vasos con agua sobre la mesa; `fill` = cuántos ya están llenos. */
+function River({ fill }: { fill: number }) {
+  return (
+    <>
+      <Table x={90} width={200} />
+      {range(6).map((i) => (
+        <g key={i}>
+          <Cup x={110 + i * 32} y={128} up color="#fff" />
+          {i < fill && <path d="M-8 -18 L8 -18 L6 -1 L-6 -1 Z" transform={`translate(${110 + i * 32} 128)`} fill={BLUE} opacity="0.65" />}
+        </g>
+      ))}
+    </>
+  );
+}
+
+/** Los seis vasos de «Pica y encesta»: tres atrás y tres adelante. */
+const CATCH_X = [228, 252, 276, 238, 262, 286];
+
+/** Tablero de tres en raya visto desde arriba, con las jugadas en orden. */
+function Board({ lines, moves = 0, won }: { lines: number; moves?: number; won?: boolean }) {
+  const cell = (n: number) => [122 + (n % 3) * 38, 62 + Math.floor(n / 3) * 38] as const;
+  return (
+    <>
+      <rect x="98" y="38" width="124" height="124" rx="6" fill="#b97f45" stroke={INK} strokeWidth="2" />
+      <path d="M141 43 V157 M179 43 V157 M103 81 H217 M103 119 H217" stroke="#fff" strokeWidth="4" pathLength={1} strokeDasharray={`${lines} 1`} />
+      {[4, 0, 2, 1, 6].slice(0, moves).map((n, i) => {
+        const [cx, cy] = cell(n);
+        return (
+          <g key={n}>
+            <circle cx={cx} cy={cy} r="13" fill={i % 2 ? GREEN : RED} stroke={INK} strokeWidth="2" />
+            <circle cx={cx} cy={cy} r="8" fill="none" stroke="#fff" strokeWidth="2" opacity="0.6" />
+          </g>
+        );
+      })}
+      {won && <path d="M206 50 L114 150" stroke={GOLD} strokeWidth="6" strokeLinecap="round" />}
+    </>
+  );
+}
+
+/** Vasos metidos uno dentro de otro; el número `marked` (desde abajo) es de otro color. */
+function Column({ x, y = 140, count, marked }: { x: number; y?: number; count: number; marked: number }) {
+  return range(Math.min(7, count)).map((i) => <Cup key={i} x={x} y={y - i * 6} color={i === marked ? GOLD : RED} />);
+}
+
 export const DEMOS: Record<DemoId, Scene[]> = {
   // ------------------------------------------------------------ En vivo
   villancico: [
@@ -169,6 +262,32 @@ export const DEMOS: Record<DemoId, Scene[]> = {
             {show(t > 0.28 && t < 0.7, <Say x={160} y={76} width={92} size={16}>¡VASO!</Say>)}
           </>
         );
+      },
+    },
+  ],
+  'duelo-aire': [
+    {
+      text: 'Un vaso en medio de la mesa y una persona en cada extremo, con su globo.',
+      draw: (t) => (
+        <>
+          <Table x={85} width={150} />
+          {show(t > 0.15, <Cup x={160} y={mix(60, 128, during(t, 0.15, 0.4))} color={GOLD} />)}
+          <Person x={45} look={1} right={[22, 0]} />
+          <Person x={275} color={GREEN} skin={SKIN} look={-1} left={[-22, 0]} />
+          {show(t > 0.5, <Balloon x={70} y={112} size={0.45} color={RED} />)}
+          {show(t > 0.6, <Balloon x={250} y={112} size={0.45} color={GREEN} />)}
+        </>
+      ),
+    },
+    {
+      text: 'Inflen el globo y suelten el aire contra el vaso, para empujarlo hacia su rival.',
+      draw: (t) => <AirDuel t={t} cupX={160 + wave(t, 1.5) * 28} />,
+    },
+    {
+      text: 'Inflen de nuevo las veces que haga falta. ¡Gana quien lo bote por el lado contrario!',
+      draw: (t) => {
+        const fall = during(t, 0.55, 0.75);
+        return <AirDuel t={t} cupX={mix(150, 226, during(t, 0.05, 0.55)) + fall * 14} cupY={mix(128, FLOOR + 6, fall)} tilt={fall * 110} won={t > 0.72} />;
       },
     },
   ],
@@ -765,6 +884,320 @@ export const DEMOS: Record<DemoId, Scene[]> = {
       },
     },
     victory('Gana la pareja que termine primero sin dejar huecos.', GOLD, (t) => <Prop x={160} y={135 + hop((t * 4) % 1, 16)}>🎁</Prop>),
+  ],
+  'bota-bolitas': [
+    {
+      text: 'Pon seis vasos boca abajo, con una bolita encima de cada uno.',
+      draw: (t) => (
+        <>
+          <Table x={130} width={176} />
+          {range(6).map((i) => show(t > 0.05 + i * 0.06, <Cup key={i} x={150 + i * 27} y={128} color={RED} />))}
+          {range(6).map((i) => show(t > 0.4 + i * 0.07, <Ball key={i} x={150 + i * 27} y={102} />))}
+          <Person x={75} look={1} right={[30, -4]} />
+        </>
+      ),
+    },
+    {
+      text: 'Infla tu globo y bota las bolitas solo con el aire. No vale soplar.',
+      draw: (t) => {
+        const phase = (t * 3) % 1;
+        return (
+          <>
+            <Table x={130} width={176} />
+            {range(6).map((i) => <Cup key={i} x={150 + i * 27} y={128} color={RED} />)}
+            {range(6).map((i) => {
+              const u = during(t, 0.08 + i * 0.14, 0.24 + i * 0.14);
+              return <Ball key={i} x={150 + i * 27 + u * 14} y={mix(102, FLOOR + 6, u) - Math.sin(u * Math.PI) * 14} />;
+            })}
+            <Person x={70} look={1} right={[30, -8]} left={[8, -4]} />
+            <Balloon x={104} y={98} size={mix(1.1, 0.45, phase)} />
+            <Wind x={122} y={96} phase={phase} />
+          </>
+        );
+      },
+    },
+    {
+      text: 'Cuando no quede ninguna, apila tus vasos. ¡Gana quien termine primero!',
+      draw: (t) => {
+        const [done, u] = laps(Math.min(1, t * 1.25), 5);
+        const cupX = (i: number) => 177 + i * 27;
+        const move = during(u, 0.3, 1);
+        return (
+          <>
+            <Table x={130} width={176} />
+            {range(done + 1).map((i) => <Cup key={`s${i}`} x={150} y={128 - i * 6} color={RED} />)}
+            {range(5).slice(done).map((i) => <Cup key={i} x={i === done ? mix(cupX(i), 150, move) : cupX(i)} y={i === done ? mix(128, 122 - done * 6, move) - Math.sin(move * Math.PI) * 26 : 128} color={RED} />)}
+            <Person x={95} look={1} {...(done >= 5 ? { left: [-20, -26] as const, right: [20, -26] as const, mouth: 'open' as const } : { right: [34, 0 + wave(t, 5) * 4] as const })} />
+          </>
+        );
+      },
+    },
+  ],
+  'torre-globo': [
+    {
+      text: 'Mete el globo en un vaso e ínflalo hasta que quede sujeto.',
+      draw: (t) => {
+        const size = mix(0.35, 1, during(t, 0.2, 0.85));
+        return (
+          <>
+            <Table x={110} width={180} />
+            {range(4).map((i) => <Cup key={i} x={182 + i * 28} up y={128} color={RED} />)}
+            <Balloon x={145} y={mix(110, 98, size)} size={size} />
+            <Cup x={145} up y={128} color={RED} />
+            <Person x={85} look={1} right={[mix(26, 34, size), -12]} mouth="open" />
+          </>
+        );
+      },
+    },
+    {
+      text: 'Levanta el vaso con el globo y ponlo sobre otro. ¡No toques los vasos!',
+      draw: (t) => {
+        const lift = during(t, 0.1, 0.35);
+        const across = during(t, 0.35, 0.65);
+        const down = during(t, 0.65, 0.85);
+        const x = mix(145, 210, across);
+        const y = mix(128, 90, lift) + down * 32;
+        return (
+          <>
+            <Table x={110} width={180} />
+            {range(2).map((i) => <Cup key={i} x={238 + i * 28} up y={128} color={RED} />)}
+            <Balloon x={x} y={y - 28} />
+            <Cup x={x} up y={y} color={RED} />
+            <Cup x={210} up y={128} color={RED} />
+            <Person x={mix(105, 170, across)} y={FLOOR} walk={across > 0 && across < 1 ? steps(t, 5) : 0} look={1} right={[26, y - 150]} />
+          </>
+        );
+      },
+    },
+    victory('Suelta el aire y sigue con el siguiente. Gana quien apile sus cinco vasos primero.', RED, () => range(5).map((i) => <Cup key={i} x={205} y={FLOOR - i * 6} up color={GOLD} />)),
+  ],
+  'tren-globos': [
+    {
+      text: 'Hagan una fila y pongan un globo entre cada persona.',
+      draw: (t) => <Train x={250} t={0} balloons={Math.floor(t * 5)} />,
+    },
+    {
+      text: 'Sin usar las manos, caminen juntos hasta la llegada.',
+      draw: (t) => (
+        <>
+          <Prop x={300} y={165}>🏁</Prop>
+          <Train x={mix(190, 275, during(t, 0.05, 0.95))} t={t} balloons={2} />
+        </>
+      ),
+    },
+    victory('Si un globo se cae, vuelven a la salida. ¡Gana el tren que llegue primero!', BLUE, () => <Balloon x={205} y={155} color={RED} />),
+  ],
+  'rio-vasos': [
+    {
+      text: 'Llenen de agua seis vasos en fila y pongan la bolita en el primero.',
+      draw: (t) => (
+        <>
+          <Person x={60} look={1} right={[26, 4]} />
+          <River fill={Math.floor(t * 9)} />
+          {show(t > 0.7, <Ball x={110} y={mix(70, 106, during(t, 0.7, 0.85))} />)}
+        </>
+      ),
+    },
+    {
+      text: 'Sopla para que la bolita salte de un vaso al siguiente. ¡Sin manos!',
+      draw: (t) => {
+        const [done, u] = laps(Math.min(1, t * 1.1), 5);
+        const jump = during(u, 0.4, 1);
+        const x = 110 + (done + jump) * 32;
+        return (
+          <>
+            <Person x={x - 38} look={1} tilt={6} walk={steps(t, 5)} mouth="open" />
+            <River fill={6} />
+            {show(u > 0.1 && u < 0.75, <Wind x={x - 22} y={92} phase={u} short />)}
+            <Ball x={x} y={106 - Math.sin(jump * Math.PI) * 16} />
+          </>
+        );
+      },
+    },
+    victory('Si se cae, vuelve al primer vaso. Gana quien llegue primero al último.', GREEN),
+  ],
+  'pica-bolita': [
+    {
+      text: 'Pongan seis vasos juntos en la mesa y párense en el otro extremo.',
+      draw: (t) => (
+        <>
+          <Person x={mix(150, 40, during(t, 0.4, 0.85))} walk={t > 0.4 && t < 0.85 ? steps(t, 5) : 0} look={t < 0.8 ? -1 : 1} />
+          <Table x={75} width={230} />
+          {range(6).map((i) => show(t > 0.05 + i * 0.05, <Cup key={i} x={CATCH_X[i]!} up y={i > 2 ? 132 : 126} color={RED} />))}
+        </>
+      ),
+    },
+    {
+      text: 'La bolita debe picar una vez en la mesa antes de caer en un vaso.',
+      draw: (t) => {
+        const [done, u] = laps(t, 3);
+        const fly = Math.max(0, (u - 0.15) / 0.85);
+        const target = CATCH_X[done] ?? CATCH_X[0]!;
+        const first = fly < 0.45;
+        const v = first ? fly / 0.45 : (fly - 0.45) / 0.55;
+        return (
+          <>
+            <Person x={40} look={1} right={u < 0.15 || done === 3 ? [16, -20] : [30, -6]} />
+            <Table x={75} width={230} />
+            {show(done < 3, <Ball x={first ? mix(68, 160, v) : mix(160, target, v)} y={first ? mix(110, 122, v * v) : mix(122, 106, v) + hop(v, 44)} />)}
+            {range(done).map((i) => <Ball key={i} x={CATCH_X[i]!} y={106} />)}
+            {range(6).map((i) => <Cup key={i} x={CATCH_X[i]!} up y={i > 2 ? 132 : 126} color={RED} />)}
+            {show(done < 3 && fly > 0.42 && fly < 0.75, <Say x={160} y={104} width={64}>¡Pica!</Say>)}
+          </>
+        );
+      },
+    },
+    victory('Gana quien enceste más bolitas en un minuto.', GREEN),
+  ],
+  'voltea-bolita': [
+    {
+      text: 'Pongan los vasos boca abajo, con una bolita encima de cada uno.',
+      draw: (t) => (
+        <>
+          <Table x={110} width={190} />
+          {range(5).map((i) => show(t > 0.05 + i * 0.08, <Cup key={i} x={135 + i * 35} y={128} color={BLUE} />))}
+          {range(5).map((i) => show(t > 0.45 + i * 0.08, <Ball key={i} x={135 + i * 35} y={102} />))}
+          <Person x={65} look={1} right={[28, 0]} />
+        </>
+      ),
+    },
+    {
+      text: 'Con una sola mano, voltea el vaso para que la bolita caiga adentro.',
+      draw: (t) => {
+        const [done, u] = laps(t, 3);
+        const flip = during(u, 0.2, 0.75);
+        const x = 135 + done * 35;
+        return (
+          <>
+            <Person x={mix(80, 150, t)} look={1} right={[28, -4 - Math.sin(flip * Math.PI) * 18]} left={[-13, 14]} />
+            <Table x={110} width={190} />
+            {range(5).map((i) =>
+              i === done ? (
+                <g key={i}>
+                  <Ball x={x} y={mix(102, 110, flip) - Math.sin(flip * Math.PI) * 48} />
+                  <FlipCup x={x} y={118 - Math.sin(flip * Math.PI) * 14} turn={180 - flip * 180} color={BLUE} />
+                </g>
+              ) : (
+                <g key={i}>
+                  <Ball x={135 + i * 35} y={i < done ? 110 : 102} />
+                  <Cup x={135 + i * 35} y={128} up={i < done} color={BLUE} />
+                </g>
+              ),
+            )}
+          </>
+        );
+      },
+    },
+    victory('Si se cae, inténtalo de nuevo. Gana el equipo que termine su fila primero.', BLUE),
+  ],
+  'atrapa-bolita': [
+    {
+      text: 'En parejas: una persona lanza las bolitas y la otra tiene un vaso.',
+      draw: (t) => (
+        <>
+          <Person x={70} look={1} right={[22, 6]} />
+          {show(t > 0.2, <Ball x={96} y={122} />)}
+          <Person x={250} color={GREEN} skin={SKIN} look={-1} left={[-24, 2]} />
+          {show(t > 0.45, <Cup x={224} y={130} up color={RED} />)}
+        </>
+      ),
+    },
+    {
+      text: 'Atrápalas en el aire con el vaso, sin usar la otra mano.',
+      draw: (t) => {
+        const [done, u] = laps(t, 3);
+        const fly = Math.max(0, (u - 0.15) / 0.85);
+        const catchX = 224 + [0, -16, 10, 0][done]!;
+        const moved = mix(done ? 224 + [0, -16, 10][done - 1]! : 224, catchX, during(u, 0.2, 0.8));
+        return (
+          <>
+            <Person x={70} look={1} right={u < 0.15 ? [10, -26] : [28, -8]} />
+            <Person x={moved + 26} color={GREEN} skin={SKIN} look={-1} left={[-24, -14]} right={[13, 14]} walk={steps(t, 3)} mouth="open" />
+            {show(done < 3, <Ball x={mix(92, catchX, fly)} y={mix(98, 92, fly) + hop(fly, 46)} />)}
+            <Cup x={moved} y={114} up color={RED} />
+            {show(done > 0, <Label x={224} y={56} size={24} color={GREEN}>{`+${done}`}</Label>)}
+          </>
+        );
+      },
+    },
+    victory('Gana la pareja que atrape más bolitas en un minuto.', GREEN),
+  ],
+  'tres-raya': [
+    {
+      text: 'Marquen con cinta un cuadro de tres por tres. Cada equipo usa vasos de su color.',
+      draw: (t) => (
+        <>
+          <Board lines={during(t, 0.05, 0.6)} />
+          {range(4).map((i) => show(t > 0.5 + i * 0.08, <Cup key={i} x={24 + i * 20} y={170} color={RED} />))}
+          {range(4).map((i) => show(t > 0.5 + i * 0.08, <Cup key={i} x={236 + i * 20} y={170} color={GREEN} />))}
+        </>
+      ),
+    },
+    {
+      text: 'Pon el vaso al borde de la mesa y dale un toquecito: debe caer boca abajo.',
+      draw: (t) => {
+        const u = during(t, 0.35, 0.7);
+        const tap = during(t, 0.2, 0.35) - during(t, 0.35, 0.55);
+        return (
+          <>
+            <Table x={140} width={160} />
+            <FlipCup x={mix(142, 190, u)} y={118 - Math.sin(u * Math.PI) * 52} turn={u * 180} color={RED} />
+            <Person x={95} look={1} right={[34, 20 - tap * 14]} mouth={t > 0.7 ? 'open' : 'flat'} left={t > 0.75 ? [-20, -26] : undefined} />
+            {show(t > 0.75, <Say x={190} y={98} width={64}>¡Eso!</Say>)}
+          </>
+        );
+      },
+    },
+    {
+      text: 'Cada vez que lo logres, ocupa un casillero. ¡Gana quien haga tres en línea!',
+      draw: (t) => (
+        <>
+          <Person x={45} look={1} {...(t > 0.75 ? { left: [-18, -26] as const, right: [18, -26] as const, mouth: 'open' as const } : {})} />
+          <Person x={275} color={GREEN} skin={SKIN} look={-1} />
+          <Board lines={1} moves={Math.floor(t * 9)} won={t > 0.72} />
+        </>
+      ),
+    },
+  ],
+  'vaso-viajero': [
+    {
+      text: 'Cada quien tiene una columna de vasos, con uno de otro color arriba.',
+      draw: (t) => (
+        <>
+          <Person x={85} look={1} right={[26, 6]} />
+          <Person x={235} color={GREEN} skin={SKIN} look={-1} left={[-26, 6]} />
+          <Table x={95} width={130} top={140} />
+          <Column x={128} count={Math.floor(t * 10)} marked={6} />
+          <Column x={192} count={Math.floor(t * 10)} marked={6} />
+        </>
+      ),
+    },
+    {
+      text: 'Cambiando de mano, pasa el vaso de arriba hacia abajo, una y otra vez.',
+      draw: (t) => {
+        const [done, u] = laps(Math.min(1, t * 1.08), 7);
+        const side = done % 2 ? 1 : -1;
+        const move = during(u, 0.1, 0.9);
+        const arc = Math.sin(move * Math.PI);
+        return (
+          <>
+            <Person x={75} look={1} left={side < 0 ? [6 - arc * 14, 22] : [6, 8]} right={side > 0 ? [18 + arc * 14, 22] : [18, 8]} mouth={done === 7 ? 'open' : 'flat'} />
+            {/* La columna, en grande y a un lado para que se vea el cambio */}
+            <g transform="translate(215 160) scale(1.7)">
+              {done === 7 ? (
+                <Column x={0} y={0} count={7} marked={6} />
+              ) : (
+                <>
+                  <Column x={0} y={0} count={6} marked={done - 1} />
+                  <Cup x={side * arc * 32} y={mix(-36, 8, move)} color={done === 0 ? GOLD : RED} />
+                </>
+              )}
+            </g>
+          </>
+        );
+      },
+    },
+    victory('¡Gana quien logre primero que el vaso de color vuelva arriba!', RED, () => <Column x={205} count={7} marked={6} />),
   ],
   'globos-pies': [
     {
